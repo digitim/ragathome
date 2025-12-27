@@ -7,7 +7,7 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc -w",
-    "test": "jest",
+    "test": "jest --collectCoverage --reporters=jest-junit --maxWorkers=2",
     "cdk": "cdk",
     "format": "prettier --write .",
     "prepare": "cd .. && husky install backend/.husky",
@@ -34,6 +34,12 @@
   "dependencies": {
     "aws-cdk-lib": "2.138.0",
     "constructs": "^10.0.0",
+    "jest-junit": "^16.0.0",
     "source-map-support": "^0.5.21"
+  },
+  "jest-junit": {
+    "suiteName": "RAH Backend Unit Tests",
+    "outputDirectory": "test-results",
+    "outputName": "junit.xml"
   }
 }
