@@ -1,0 +1,15 @@
+*.js
+!jest.config.js
+
+*.d.ts
+# compiling typescript into dist directory
+dist
+node_modules
+
+# CDK asset staging directory
+.cdk.staging
+cdk.out
+
+# Test Coverage
+coverage/
+test-results/
