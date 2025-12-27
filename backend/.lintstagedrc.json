@@ -1,0 +1,4 @@
+{
+  "*.ts": "npm run lint",
+  "*.{json,ts,yml}": "npm run format"
+}

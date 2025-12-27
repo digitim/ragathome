@@ -1,0 +1,6 @@
+# Ignore artifacts (the set is different from .gitignore):
+cdk.out
+coverage
+dist
+node_modules
+test-results
