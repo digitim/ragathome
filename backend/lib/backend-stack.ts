@@ -1,6 +1,7 @@
 import * as cdk from "aws-cdk-lib";
 import { Construct } from "constructs";
 import { BucketConstruct } from "./bucket-construct";
+import { DatabaseConstruct } from "./database-construct";
 import { NetworkConstruct } from "./network-construct";
 
 export interface BackendStackProps extends cdk.StackProps {
@@ -18,6 +19,8 @@ export class BackendStack extends cdk.Stack {
     );
 
     const network = new NetworkConstruct(this, "VPC", { stage: props!.stage });
+
+    const db = new DatabaseConstruct(this, "PgDb", { vpc: network.vpc, stage: props!.stage });
     
   }
 }
