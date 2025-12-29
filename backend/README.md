@@ -19,13 +19,25 @@ This module contains infrastructure and backend logic: vpc/network, database, la
 Using AWS CDK.
 
 ## CDK
-CDK needs node 20
+Note: CDK needs node 20
 
 
 `nvm install 20 && nvm alias default 20 && nvm use node`
 
 
-To go back to older version: `nvm use ###`. Add a profile to ~/.aws/credentials (e.g. "sandbox").
+To go back to older version: `nvm use ###`. 
+
+**Properties**:
+
+env.[stage name] files are used for setting environment properties.
+
+* DB_USERNAME - (optional) defaults to 'cluster_admin'
+
+* DB_PASSWORD - (optional) specifies password (non-prod only). Otherwise creates rds.DatabaseSecret
+
+
+### Deploying
+Add a profile to ~/.aws/credentials (e.g. "sandbox").
 
 Bootstrap:
 ```bash
@@ -33,14 +45,14 @@ export MY_ACCOUNT_ID=###
 export REGION=us-west-2
 cdk bootstrap aws://$MY_ACCOUNT_ID/$REGION --profile sandbox
 ```
-Building/deploying (for local stage):
+Building/deploying (e.g. for local stage):
 ```bash
 cdk synth
-cdk deploy --profile sandbox -c stage=local 
+cdk deploy --profile sandbox -c stage=dev 
 ```
 Cleaning up:
 ```
-cdk destroy --profile sandbox -c stage=local 
+cdk destroy --profile sandbox -c stage=dev 
 ```
 
 ## Database
@@ -59,8 +71,20 @@ A number of databases/plugins currently offer this feature:
 
 Hence, I have chosen the serverless version of postgres in AWS.
 
+
 ## Embedding model
 There's a fairly long [list](https://huggingface.co/spaces/mteb/leaderboard) of available pre-trained embedding models. Some are accessible via API, some can be self-hosted.
 For the actual production use-case, it would have been wise to test a number of different models and pick the best for my domain.
 However, I do not really have enough examples for reliable scoring, so instead taking a "good enough" approach with [text-embedding-3-small](https://platform.openai.com/docs/guides/embeddings#do-v3-embedding-models-know-about-recent-events) (available via API).
+
+# Local testing
+Using docker
+
+```
+docker-compose build
+docker-compose run
+```
+
+Db will run on 127.0.0.1:5433 (see docker-compose.yml)
+
 

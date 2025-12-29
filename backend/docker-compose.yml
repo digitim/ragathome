@@ -1,0 +1,21 @@
+version: "3.5"
+
+networks:
+  default:
+    name: digitim-network
+    ipam:
+      config:
+        - subnet: 11.0.2.0/24
+
+
+services:
+  pg-db:
+    image: postgres:15.3-bullseye
+    environment:
+      POSTGRES_PASSWORD: rootroot
+      POSTGRES_DB: ragh
+    ports:
+      - "5433:5432"
+    restart: always
+    # Uncomment to log SQL queries in the console for debugging purpose
+    # command: ["postgres", "-c", "log_statement=all"]
