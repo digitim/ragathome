@@ -1,6 +1,7 @@
 import * as cdk from "aws-cdk-lib";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as logs from "aws-cdk-lib/aws-logs";
+import * as python from "@aws-cdk/aws-lambda-python-alpha";
 import { Construct } from "constructs";
 
 export interface LambdaIndexerProps {
@@ -16,10 +17,18 @@ export class LambdaIndexer extends Construct {
         const lambdaName = `ragh-${props.stage}-${id}Lambda`;
         super(scope, id);
 
-        this.function = new lambda.Function(this, "lambdaName", {
+        // https://docs.aws.amazon.com/cdk/api/v2/docs/aws-lambda-python-alpha-readme.html
+        // PythonFunction construct is experimental
+        // without it would need to use bundling command to handle dependencies
+        this.function = new python.PythonFunction(this, lambdaName, {
             runtime: lambda.Runtime.PYTHON_3_12,
-            handler: "indexer.lambda_handler",
-            code: lambda.Code.fromAsset("src/lambdas/indexer"),
+            entry: "src/lambdas/indexer",
+            index: "indexer.py",
+            bundling: {
+                // translates to `rsync --exclude='venv'`
+                assetExcludes: ['venv'],
+            },
+            handler: 'lambda_handler',
             functionName: lambdaName,
             timeout: cdk.Duration.minutes(5),
             memorySize: 512,
