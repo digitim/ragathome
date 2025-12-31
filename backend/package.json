@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@aws-cdk/aws-lambda-python-alpha": "^2.203.0-alpha.0",
-    "aws-cdk-lib": "^2.203.0",
+    "aws-cdk-lib": "^2.203.1",
     "constructs": "^10.0.0",
     "jest-junit": "^16.0.0",
     "source-map-support": "^0.5.21"

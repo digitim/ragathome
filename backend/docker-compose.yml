@@ -9,13 +9,56 @@ networks:
 
 
 services:
-  pg-db:
-    image: postgres:15.3-bullseye
-    environment:
-      POSTGRES_PASSWORD: rootroot
-      POSTGRES_DB: ragh
+  # pg-db:
+  #   image: postgres:15.10-bullseye
+  #   environment:
+  #     POSTGRES_PASSWORD: rootroot
+  #     POSTGRES_DB: ragh
+  #   ports:
+  #     - "5433:5432"
+  #   restart: always
+  #   # Uncomment to log SQL queries in the console for debugging purpose
+  #   # command: ["postgres", "-c", "log_statement=all"]
+
+  ragh-localstack:
+    image: localstack/localstack:latest
     ports:
-      - "5433:5432"
-    restart: always
-    # Uncomment to log SQL queries in the console for debugging purpose
-    # command: ["postgres", "-c", "log_statement=all"]
+      - "4566-4597:4566-4597"
+    environment:
+      # LocalStack configuration: https://docs.localstack.cloud/references/configuration/
+      - SERVICES=cloudformation,iam,lambda,s3,ssm
+      - DEBUG=1
+      - HOSTNAME_EXTERNAL=localhost.localstack.cloud
+    volumes:
+      - "${TEMPDIR:-/tmp/localstack}:/temp/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    networks:
+      default:
+        # pin localstack ip to 
+        ipv4_address: 11.0.2.40
+
+  ragh-cdk:
+    build:
+      context: .
+      # Dockerfile copies current directory to /code in the container and npm-installs dependencies
+      dockerfile: Dockerfile
+    env_file:
+      - env.local
+    # Run cdk build in the container
+    entrypoint: /code/local_start.sh
+    depends_on:
+      # - pg-db
+      - ragh-localstack
+    environment:
+      - CDK_DEFAULT_REGION=us-east-1
+      - CDK_DEFAULT_ACCOUNT=000000000000
+      - AWS_ACCESS_KEY_ID=000000000000
+      - AWS_SECRET_ACCESS_KEY=local
+      - AWS_REGION=us-east-1
+      - AWS_ENDPOINT_URL=http://backend-ragh-localstack-1:4566
+      - AWS_ENDPOINT_URL_S3=http://s3.localhost.localstack.cloud:4566
+    dns:
+      # route via localstack DNS first
+      # https://blog.localstack.cloud/2024-03-04-making-connecting-to-localstack-easier/
+      - 11.0.2.40
+

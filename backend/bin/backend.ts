@@ -8,5 +8,8 @@ const stage = app.node.tryGetContext("stage");
 new BackendStack(app, `BackendStack-${stage}`, {
   stage: stage,
 
-  env: {},
+  env: {
+    account: process.env.CDK_DEFAULT_ACCOUNT,
+    region: process.env.CDK_DEFAULT_REGION,
+  },
 });

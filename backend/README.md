@@ -51,7 +51,7 @@ cdk synth
 cdk deploy --profile sandbox -c stage=dev 
 ```
 Cleaning up:
-```
+```bash
 cdk destroy --profile sandbox -c stage=dev 
 ```
 
@@ -86,5 +86,16 @@ docker-compose run
 ```
 
 Db will run on 127.0.0.1:5433 (see docker-compose.yml)
+Set DB_USERNAME and DB_PASSWORD in env.local file
+
+To access awscli in localstack, go into container, run
+```bash
+awslocal configure
+# use values of AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY from docker-compose
+# now you can run normal commands like:
+awslocal cloudformation list-stacks
+awslocal s3 ls
+```
+
 
 
