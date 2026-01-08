@@ -46,11 +46,8 @@ export class DatabaseConstruct extends Construct {
     );
 
     const engine = cdk.aws_rds.DatabaseClusterEngine.auroraPostgres({
-      version: cdk.aws_rds.AuroraPostgresEngineVersion.of(
-        "15.7",
-        "15",
-      ),
-    })
+      version: cdk.aws_rds.AuroraPostgresEngineVersion.of("15.7", "15"),
+    });
     const cluster = new cdk.aws_rds.DatabaseCluster(this, "RagPgCluster", {
       engine: engine,
       vpc: props.vpc,
@@ -75,6 +72,9 @@ export class DatabaseConstruct extends Construct {
     // v2 actually supports it: https://aws.amazon.com/blogs/database/introducing-scaling-to-0-capacity-with-amazon-aurora-serverless-v2/
     // just need to bypass validation
     // https://github.com/aws/aws-cdk/issues/32234
-    (cluster.node.defaultChild as cdk.CfnResource).addPropertyOverride('ServerlessV2ScalingConfiguration.MinCapacity', 0);
+    (cluster.node.defaultChild as cdk.CfnResource).addPropertyOverride(
+      "ServerlessV2ScalingConfiguration.MinCapacity",
+      0
+    );
   }
 }

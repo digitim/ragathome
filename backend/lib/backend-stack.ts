@@ -13,13 +13,15 @@ export class BackendStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: BackendStackProps) {
     super(scope, id, props);
 
-    console.log("Creating backend stack for stage: ", props!.stage, props!.env?.region );
-    const exchangeBucket = new BucketConstruct(
-      this,
-      "DocumentStorageBucket",
-      { stage: props!.stage }
+    console.log(
+      "Creating backend stack for stage: ",
+      props!.stage,
+      props!.env?.region
     );
-    const lambdaIndexer = new LambdaIndexer(this, {
+    const exchangeBucket = new BucketConstruct(this, "DocumentStorageBucket", {
+      stage: props!.stage,
+    });
+    new LambdaIndexer(this, {
       stage: props!.stage,
       env: {
         S3_ENDPOINT_URL: process.env.AWS_ENDPOINT_URL_S3!,
@@ -28,13 +30,17 @@ export class BackendStack extends cdk.Stack {
       },
     });
 
-
     if (props!.stage !== "local") {
       console.log("Preparing network and db for stage: ", props!.stage);
       // skip in local, since db and network provided by docker
-      const network = new NetworkConstruct(this, "VPC", { stage: props!.stage });
+      const network = new NetworkConstruct(this, "VPC", {
+        stage: props!.stage,
+      });
 
-      const db = new DatabaseConstruct(this, "PgDb", { vpc: network.vpc, stage: props!.stage });
+      new DatabaseConstruct(this, "PgDb", {
+        vpc: network.vpc,
+        stage: props!.stage,
+      });
     }
   }
 }
