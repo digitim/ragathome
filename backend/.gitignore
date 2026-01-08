@@ -1,6 +1,3 @@
-*.js
-!jest.config.js
-
 *.d.ts
 # compiling typescript into dist directory
 dist
@@ -10,6 +7,12 @@ node_modules
 .cdk.staging
 cdk.out
 
+env.local
+
 # Test Coverage
 coverage/
 test-results/
+
+# misc
+.DS_Store
+

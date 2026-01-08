@@ -18,7 +18,8 @@
     "@eslint/js": "^9.21.0",
     "@types/jest": "^29.5.12",
     "@types/node": "20.12.7",
-    "aws-cdk": "^2.1005.0",
+    "aws-cdk": "^2.1024.0",
+    "aws-cdk-local": "^3.0.1",
     "eslint": "^9.21.0",
     "eslint-config-prettier": "^10.0.1",
     "globals": "^16.0.0",
@@ -35,6 +36,7 @@
     "@aws-cdk/aws-lambda-python-alpha": "^2.203.0-alpha.0",
     "aws-cdk-lib": "^2.203.1",
     "constructs": "^10.0.0",
+    "eslint-plugin-prettier": "^5.5.4",
     "jest-junit": "^16.0.0",
     "source-map-support": "^0.5.21"
   },

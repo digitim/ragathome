@@ -1,9 +1,3 @@
-# Welcome to your CDK TypeScript project
-
-This is a blank project for CDK development with TypeScript.
-
-The `cdk.json` file tells the CDK Toolkit how to execute your app.
-
 ## Useful commands
 
 * `npm run build`   compile typescript to js
@@ -19,13 +13,13 @@ This module contains infrastructure and backend logic: vpc/network, database, la
 Using AWS CDK.
 
 ## CDK
-Note: CDK needs node 20
+Note: CDK needs at least node 20
 
 
 `nvm install 20 && nvm alias default 20 && nvm use node`
 
 
-To go back to older version: `nvm use ###`. 
+To switch between installed versions: `nvm use ###`. 
 
 **Properties**:
 
@@ -63,7 +57,7 @@ A number of databases/plugins currently offer this feature:
 * [Atlas vector search](https://www.mongodb.com/products/platform/atlas-vector-search) in MongoDb
 * [AWS OpenSearch](https://aws.amazon.com/blogs/big-data/amazon-opensearch-services-vector-database-capabilities-explained/)
 * Postgres [pgvector](https://github.com/pgvector/pgvector) extension (needs version 13+).
-* (list isn't exhaustive, there are more options out there)
+* (list isn't exhaustive, there are more options out there, e.g. see [vector stores in LangChain](https://python.langchain.com/docs/integrations/vectorstores/) )
 
 2. Support storing additional metadata. This isn't particularly restrictive, due to low volume, and lack of complex relations.
 
@@ -77,8 +71,25 @@ There's a fairly long [list](https://huggingface.co/spaces/mteb/leaderboard) of 
 For the actual production use-case, it would have been wise to test a number of different models and pick the best for my domain.
 However, I do not really have enough examples for reliable scoring, so instead taking a "good enough" approach with [text-embedding-3-small](https://platform.openai.com/docs/guides/embeddings#do-v3-embedding-models-know-about-recent-events) (available via API).
 
-# Local testing
-Using docker
+## Indexing
+Using [LangChain PyPDFLoader](https://python.langchain.com/docs/integrations/document_loaders/pypdfloader/) to split pdf into pages, with further chunking by RecursiveCharacterTextSplitter
+
+Querying against 
+
+## Local testing
+Lambda functions live in their own directories. You can congifure a [venv](https://docs.python.org/3/library/venv.html) there. E.g. for indexer
+```bash
+cd src/lambdas/indexer
+python3 -m venv ./venv
+source ./venv/bin/activate
+pip install -r requirements.txt
+# to update requirements after installing something additional:
+# pip freeze > requirements.txt
+
+```
+
+
+### Using docker to run local environment
 
 ```
 docker-compose build
@@ -88,14 +99,46 @@ docker-compose run
 Db will run on 127.0.0.1:5433 (see docker-compose.yml)
 Set DB_USERNAME and DB_PASSWORD in env.local file
 
+For cdk build, use cdk local:
+```bash
+# add to /etc/hosts::
+# 127.0.0.1       digitim-ragathome-internal-local.s3.localhost.localstack.cloud
+export CDK_DEFAULT_REGION=us-east-1
+export CDK_DEFAULT_ACCOUNT=000000000000
+export AWS_ACCESS_KEY_ID=000000000000
+export AWS_SECRET_ACCESS_KEY=local
+export AWS_REGION=us-east-1
+export AWS_ENDPOINT_URL=http://localhost:4566
+export AWS_ENDPOINT_URL_S3=http://s3.localhost.localstack.cloud:4566
+
+cdk synth -c stage=local
+# with localstack container running:
+alias cdklocal='node_modules/.bin/cdklocal'
+cdklocal bootstrap -c stage=local
+cdklocal deploy -c stage=local --require-approval never
+```
+
+
+
 To access awscli in localstack, go into container, run
 ```bash
 awslocal configure
 # use values of AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY from docker-compose
 # now you can run normal commands like:
 awslocal cloudformation list-stacks
+# list buckets:
 awslocal s3 ls
+# to put files into docker S3, take from mounted directory /exchange, e.g.:
+awslocal s3 cp /exchange/test_text.pdf s3://digitim-ragathome-internal-local/test_text.pdf
+# list files in bucket:
+awslocal s3 ls s3://digitim-ragathome-internal-local
+# invoke lambda with test event
+awslocal lambda invoke --function-name ragh-local-IndexerLambda --payload '{"target_file":"test_text.pdf"}' outfile.txt
 ```
+
+## References
+good intro to [creating TS/cdk module](https://catalog.us-east-1.prod.workshops.aws/workshops/10141411-0192-4021-afa8-2436f3c66bd8/en-US/2000-typescript-workshop/200-create-project)
+
 
 
 

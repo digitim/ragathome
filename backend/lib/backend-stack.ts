@@ -2,6 +2,7 @@ import * as cdk from "aws-cdk-lib";
 import { Construct } from "constructs";
 import { BucketConstruct } from "./bucket-construct";
 import { DatabaseConstruct } from "./database-construct";
+import { LambdaIndexer } from "./lambda-indexer-construct";
 import { NetworkConstruct } from "./network-construct";
 
 export interface BackendStackProps extends cdk.StackProps {
@@ -18,6 +19,14 @@ export class BackendStack extends cdk.Stack {
       "DocumentStorageBucket",
       { stage: props!.stage }
     );
+    const lambdaIndexer = new LambdaIndexer(this, {
+      stage: props!.stage,
+      env: {
+        S3_ENDPOINT_URL: process.env.AWS_ENDPOINT_URL_S3!,
+        FILE_BUCKET: exchangeBucket.node.id,
+        OPENAI_API_KEY: process.env.OPENAI_API_KEY!,
+      },
+    });
 
 
     if (props!.stage !== "local") {

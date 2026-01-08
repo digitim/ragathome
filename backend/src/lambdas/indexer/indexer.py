@@ -1,27 +1,21 @@
 import json
 import logging
 
-# Set up logging
+from embedder import OpenAiEmbedder
+from parser import DocumentParser
+
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
-def lambda_handler(event, context):
-    """
-    AWS Lambda handler function
-    
-    Args:
-        event: AWS Lambda event object
-        context: AWS Lambda context object
-    
-    Returns:
-        dict: Response object with statusCode and body
-    """
+def lambda_handler(event, _context):
     try:
         logger.info(f"Received event: {json.dumps(event)}")
-        
-        # Process the event here
-        # Add your business logic
-        
+
+        logger.info(f"Retrieving: {event.get('target_file')}")
+        chunks = DocumentParser().parse(event.get('target_file'))
+
+        OpenAiEmbedder().process_chunks(chunks)
+
         response = {
             'statusCode': 200,
             'headers': {

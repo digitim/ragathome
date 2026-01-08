@@ -9,7 +9,16 @@ networks:
 
 
 services:
-  # pg-db:
+  pg-db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ragh
+      POSTGRES_PASSWORD: docdocrag
+      POSTGRES_DB: ragh
+    ports:
+      - "5432:5432"
+    restart: always
+
   #   image: postgres:15.10-bullseye
   #   environment:
   #     POSTGRES_PASSWORD: rootroot
@@ -32,33 +41,10 @@ services:
     volumes:
       - "${TEMPDIR:-/tmp/localstack}:/temp/localstack"
       - "/var/run/docker.sock:/var/run/docker.sock"
+      - "./exchange:/exchange"
     networks:
       default:
         # pin localstack ip to 
         ipv4_address: 11.0.2.40
 
-  ragh-cdk:
-    build:
-      context: .
-      # Dockerfile copies current directory to /code in the container and npm-installs dependencies
-      dockerfile: Dockerfile
-    env_file:
-      - env.local
-    # Run cdk build in the container
-    entrypoint: /code/local_start.sh
-    depends_on:
-      # - pg-db
-      - ragh-localstack
-    environment:
-      - CDK_DEFAULT_REGION=us-east-1
-      - CDK_DEFAULT_ACCOUNT=000000000000
-      - AWS_ACCESS_KEY_ID=000000000000
-      - AWS_SECRET_ACCESS_KEY=local
-      - AWS_REGION=us-east-1
-      - AWS_ENDPOINT_URL=http://backend-ragh-localstack-1:4566
-      - AWS_ENDPOINT_URL_S3=http://s3.localhost.localstack.cloud:4566
-    dns:
-      # route via localstack DNS first
-      # https://blog.localstack.cloud/2024-03-04-making-connecting-to-localstack-easier/
-      - 11.0.2.40
 
