@@ -49,6 +49,10 @@ Cleaning up:
 cdk destroy --profile sandbox -c stage=dev 
 ```
 
+### S3 cleanup on deletion
+To clean up S3 bucket on deletion, using [S3_DeleteBucketContents](https://github.com/aws-cloudformation/community-registry-extensions/tree/main/resources/S3_DeleteBucketContents) community extension. In needs to be enabled in you account/region, otherwise you will get “Unrecognized resource types: [AwsCommunity::S3::DeleteBucketContents]” error. You would need to create IAM [role](https://github.com/aws-cloudformation/community-registry-extensions/blob/main/resources/S3_DeleteBucketContents/resource-role-prod.yaml) to allow corresponding S3 actions.
+
+
 ## Database
 Choice of database was guided by several considerations.
 1. support vector search.
