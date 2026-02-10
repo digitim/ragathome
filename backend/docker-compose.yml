@@ -16,7 +16,7 @@ services:
       POSTGRES_PASSWORD: docdocrag
       POSTGRES_DB: ragh
     ports:
-      - "5432:5432"
+      - "5433:5432"
     restart: always
 
   #   image: postgres:15.10-bullseye
