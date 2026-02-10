@@ -1,0 +1,88 @@
+import logging
+import os
+from typing import List
+
+from langchain_community.vectorstores import PGVector
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+
+class PrecomputedEmbeddings(Embeddings):
+    def __init__(self, chunks: List[Document]):
+        self._chunk_embeddings = {}
+        for chunk in chunks:
+            # Embeddings are stored in metadata
+            if chunk.metadata and 'embedding' in chunk.metadata:
+                embedding = chunk.metadata['embedding']
+                if embedding is not None:
+                    self._chunk_embeddings[chunk.page_content] = embedding
+    
+    def embed_documents(self, texts: List[str]) -> List[List[float]]:
+        embeddings = []
+        for text in texts:
+            if text in self._chunk_embeddings:
+                embeddings.append(self._chunk_embeddings[text])
+            else:
+                logger.warning(f"No embedding found for text: {text[:50]}...")
+                # Return zero vector as fallback (shouldn't happen in practice)
+                # OpenAI text-embedding-3-small has 1536 dimensions
+                embeddings.append([0.0] * 1536)
+        return embeddings
+    
+    def embed_query(self, text: str) -> List[float]:
+        if text in self._chunk_embeddings:
+            return self._chunk_embeddings[text]
+        logger.warning(f"No embedding found for query: {text[:50]}...")
+        return [0.0] * 1536  # Fallback zero vector
+
+
+class VectorStore:
+    def __init__(self):
+        # Get database connection parameters from environment variables
+        # Default to local docker-compose values if not set
+        self.db_host = os.environ.get("DB_HOST", "localhost")
+        self.db_port = os.environ.get("DB_PORT", "5432")
+        self.db_user = os.environ.get("DB_USER", os.environ.get("DB_USERNAME", "ragh"))
+        self.db_password = os.environ.get("DB_PASSWORD", "docdocrag")
+        self.db_name = os.environ.get("DB_NAME", os.environ.get("POSTGRES_DB", "ragh"))
+
+        # Construct connection string for PGVector
+        self.connection_string = (
+            f"postgresql://{self.db_user}:{self.db_password}@"
+            f"{self.db_host}:{self.db_port}/{self.db_name}"
+        )
+        
+        # logger.info(f"Initializing vector store with connection to {self.db_host}:{self.db_port}/{self.db_name}")
+    
+    def store_chunks(self, chunks: List[Document]):
+        # Filter chunks that have embeddings in metadata
+        chunks_with_embeddings = [
+            chunk for chunk in chunks 
+            if chunk.metadata and 'embedding' in chunk.metadata and chunk.metadata['embedding'] is not None
+        ]
+
+        
+        logger.info(f"Storing {len(chunks_with_embeddings)} chunks with embeddings")
+        
+        # Create embedding function that uses precomputed embeddings
+        embeddings = PrecomputedEmbeddings(chunks_with_embeddings)
+        
+        # Create PGVector store and add documents
+        # collection_name can be customized, using a default for now
+        collection_name = os.environ.get("VECTOR_COLLECTION_NAME", "document_embeddings")
+        
+        try:
+            vector_store = PGVector.from_documents(
+                documents=chunks_with_embeddings,
+                embedding=embeddings,
+                collection_name=collection_name,
+                connection_string=self.connection_string,
+                pre_delete_collection=False,  # Don't delete existing data
+            )
+            logger.info(f"Successfully stored {len(chunks_with_embeddings)} chunks in collection '{collection_name}'")
+        except Exception as e:
+            logger.error(f"Error storing chunks in database: {str(e)}")
+            raise

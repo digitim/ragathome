@@ -3,6 +3,7 @@ import logging
 
 from embedder import OpenAiEmbedder
 from parser import DocumentParser
+from store import VectorStore
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -14,7 +15,11 @@ def lambda_handler(event, _context):
         logger.info(f"Retrieving: {event.get('target_file')}")
         chunks = DocumentParser().parse(event.get('target_file'))
 
-        OpenAiEmbedder().process_chunks(chunks)
+        chunks = OpenAiEmbedder().process_chunks(chunks)
+        
+        # Store chunks with embeddings to PostgreSQL
+        logger.info(f"Storing {len(chunks)} chunks to PostgreSQL")
+        VectorStore().store_chunks(chunks)
 
         response = {
             'statusCode': 200,

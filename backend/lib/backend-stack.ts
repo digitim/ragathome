@@ -27,6 +27,11 @@ export class BackendStack extends cdk.Stack {
         S3_ENDPOINT_URL: process.env.AWS_ENDPOINT_URL_S3!,
         FILE_BUCKET: exchangeBucket.node.id,
         OPENAI_API_KEY: process.env.OPENAI_API_KEY!,
+        DB_HOST: process.env.DB_HOST!,
+        DB_PORT: process.env.DB_PORT!,
+        DB_USER: process.env.DB_USER!,
+        DB_PASSWORD: process.env.DB_PASSWORD!,
+        DB_NAME: process.env.DB_NAME!,
       },
     });
 

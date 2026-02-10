@@ -16,7 +16,7 @@ services:
       POSTGRES_PASSWORD: docdocrag
       POSTGRES_DB: ragh
     ports:
-      - "5433:5432"
+      - "5432:5432"
     restart: always
 
   #   image: postgres:15.10-bullseye
@@ -38,6 +38,12 @@ services:
       - SERVICES=cloudformation,iam,lambda,s3,ssm
       - DEBUG=1
       - HOSTNAME_EXTERNAL=localhost.localstack.cloud
+      - LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT=300
+      - DB_HOST=pg-db
+      - DB_PORT=5432
+      - DB_USER=ragh
+      - DB_PASSWORD=docdocrag
+      - DB_NAME=ragh
     volumes:
       - "${TEMPDIR:-/tmp/localstack}:/temp/localstack"
       - "/var/run/docker.sock:/var/run/docker.sock"

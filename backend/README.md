@@ -69,6 +69,8 @@ A number of databases/plugins currently offer this feature:
 
 Hence, I have chosen the serverless version of postgres in AWS.
 
+For storing library, using [PGVector from langchain](https://docs.langchain.com/oss/python/integrations/vectorstores/pgvector), because it provides a simpler api (automanages tables, for example).
+
 
 ## Embedding model
 There's a fairly long [list](https://huggingface.co/spaces/mteb/leaderboard) of available pre-trained embedding models. Some are accessible via API, some can be self-hosted.
@@ -103,7 +105,7 @@ docker-compose run
 Db will run on 127.0.0.1:5433 (see docker-compose.yml)
 Set DB_USERNAME and DB_PASSWORD in env.local file
 
-For cdk build, use cdk local:
+For cdk build, use cdklocal:
 ```bash
 # add to /etc/hosts::
 # 127.0.0.1       digitim-ragathome-internal-local.s3.localhost.localstack.cloud
@@ -118,8 +120,7 @@ export AWS_ENDPOINT_URL_S3=http://s3.localhost.localstack.cloud:4566
 cdk synth -c stage=local
 # with localstack container running:
 alias cdklocal='node_modules/.bin/cdklocal'
-cdklocal bootstrap -c stage=local
-cdklocal deploy -c stage=local --require-approval never
+cdklocal bootstrap -c stage=local && cdklocal deploy -c stage=local --require-approval never
 ```
 
 
