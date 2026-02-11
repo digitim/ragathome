@@ -13,13 +13,14 @@ def lambda_handler(event, _context):
         logger.info(f"Received event: {json.dumps(event)}")
 
         logger.info(f"Retrieving: {event.get('target_file')}")
-        chunks = DocumentParser().parse(event.get('target_file'))
+        file_name = event.get('target_file')
+        chunks = DocumentParser().parse(file_name)
 
-        chunks = OpenAiEmbedder().process_chunks(chunks)
+        chunks = OpenAiEmbedder().process_chunks(chunks, file_name)
         
         # Store chunks with embeddings to PostgreSQL
         logger.info(f"Storing {len(chunks)} chunks to PostgreSQL")
-        VectorStore().store_chunks(chunks)
+        VectorStore().store_chunks(chunks, file_name)
 
         response = {
             'statusCode': 200,

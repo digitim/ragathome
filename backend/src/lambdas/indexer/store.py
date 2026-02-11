@@ -70,8 +70,6 @@ class VectorStore:
         # Create embedding function that uses precomputed embeddings
         embeddings = PrecomputedEmbeddings(chunks_with_embeddings)
         
-        # Create PGVector store and add documents
-        # collection_name can be customized, using a default for now
         collection_name = os.environ.get("VECTOR_COLLECTION_NAME", "document_embeddings")
         
         try:

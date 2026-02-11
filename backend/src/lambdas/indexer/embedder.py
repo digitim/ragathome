@@ -40,13 +40,13 @@ class OpenAiEmbedder:
             model="text-embedding-3-small",
         ).data[0].embedding
         
-    def process_chunks(self, chunks):
+    def process_chunks(self, chunks, file_name):
         processed_chunks = []
 
         non_cached_embeddings = []
         for chunk in chunks:
             # each chunk contains page_content and metadata
-            chunk_hash = hashlib.sha256(chunk.page_content.encode()).hexdigest()[:8]
+            chunk_hash = hashlib.sha256(chunk.page_content.encode()).hexdigest()[:10]
             if chunk_hash in self._cache:
                 logger.info(f"Using cached embedding for chunk {chunk_hash}")
                 embedding = self._cache[chunk_hash]
@@ -67,6 +67,7 @@ class OpenAiEmbedder:
                 if chunk.metadata is None:
                     chunk.metadata = {}
                 chunk.metadata['embedding'] = embedding
+                chunk.metadata['file_name'] = file_name
                 processed_chunks.append(chunk)
 
         if len(non_cached_embeddings) > 0:
