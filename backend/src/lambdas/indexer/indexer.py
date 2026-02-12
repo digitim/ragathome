@@ -20,7 +20,7 @@ def lambda_handler(event, _context):
         
         # Store chunks with embeddings to PostgreSQL
         logger.info(f"Storing {len(chunks)} chunks to PostgreSQL")
-        VectorStore().store_chunks(chunks, file_name)
+        VectorStore().store_chunks(chunks)
 
         response = {
             'statusCode': 200,
