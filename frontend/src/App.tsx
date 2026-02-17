@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import './App.css';
 import { config } from './config';
+import { Upload } from './upload';
 
 function App() {
   const [inputValue, setInputValue] = useState('');
@@ -22,6 +23,7 @@ function App() {
 
   return (
     <div className="App">
+      <Upload />
       <div className="input-container">
         <input
           type="text"
