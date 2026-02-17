@@ -7,11 +7,13 @@ interface BucketProps {
 }
 
 export class BucketConstruct extends Construct {
+  public readonly bucket: s3.Bucket;
+
   constructor(scope: Construct, id: string, props: BucketProps) {
     const bucketName = `digitim-ragathome-internal-${props.stage}`;
     super(scope, bucketName);
 
-    const bucket = new s3.Bucket(this, "BackendBucket", {
+    this.bucket = new s3.Bucket(this, "BackendBucket", {
       bucketName: bucketName,
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       encryption: s3.BucketEncryption.S3_MANAGED,
@@ -21,7 +23,7 @@ export class BucketConstruct extends Construct {
     });
 
     new cdk.CfnOutput(this, "BackendBucketName", {
-      value: bucket.bucketName,
+      value: this.bucket.bucketName,
     });
   }
 }
