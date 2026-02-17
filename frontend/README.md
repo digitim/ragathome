@@ -10,6 +10,17 @@ React application built with TypeScript and Craco.
 npm install
 ```
 
+### Environment Variables
+
+Create a `.env` file in the frontend directory with the following variable:
+
+```bash
+REACT_APP_SERVICE_ENDPOINT=https://your-api-gateway-url.execute-api.region.amazonaws.com/stage
+# or for localhost testing: http://ragh-localstack:4566
+```
+
+This should point to your AWS API Gateway endpoint for the backend service.
+
 ### Start Development Server
 
 ```bash
@@ -33,6 +44,21 @@ npm test
 ## Project Structure
 
 - `src/App.tsx` - Main application component with text input and send button
+- `src/config.ts` - Configuration file that reads `REACT_APP_SERVICE_ENDPOINT` environment variable
 - `src/index.tsx` - Application entry point
 - `craco.config.js` - Craco configuration
 - `package.json` - Dependencies and scripts
+
+## API Configuration
+
+The app uses `REACT_APP_SERVICE_ENDPOINT` environment variable to configure the backend API endpoint. You can access it via:
+
+```typescript
+import { config, getApiUrl } from './config';
+
+// Get the base endpoint
+const endpoint = config.serviceEndpoint;
+
+// Get a full URL for an API path
+const queryUrl = getApiUrl('/query');
+```

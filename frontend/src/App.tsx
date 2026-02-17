@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './App.css';
+import { config } from './config';
 
 function App() {
   const [inputValue, setInputValue] = useState('');
@@ -7,7 +8,8 @@ function App() {
   const handleSend = () => {
     if (inputValue.trim()) {
       console.log('Sending:', inputValue);
-      // TODO: Implement send functionality
+      console.log('Service endpoint:', config.serviceEndpoint);
+      // TODO: Implement send functionality using getApiUrl('/your-endpoint')
       setInputValue('');
     }
   };
