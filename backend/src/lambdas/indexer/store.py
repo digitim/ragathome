@@ -89,6 +89,8 @@ class VectorStore:
                 pre_delete_collection=False,  # Don't delete existing data
             )
             logger.info(f"Successfully stored {len(chunks_with_embeddings)} chunks in collection '{self.collection_name}'")
+            # Note: this currently does not replace existing chunks for the file(s) with the same name.
+            # We would need to query by file_name in cmetadata to check
         except Exception as e:
             logger.error(f"Error storing chunks in database: {str(e)}")
             raise

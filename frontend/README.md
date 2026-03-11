@@ -16,7 +16,10 @@ Create a `.env` file in the frontend directory with the following variable:
 
 ```bash
 REACT_APP_SERVICE_ENDPOINT=https://your-api-gateway-url.execute-api.region.amazonaws.com/stage
-# or for localhost testing: http://ragh-localstack:4566
+# or for localhost testing, use the deployed api id against localstack
+# (app id can change between deployments, list apis in localstack container with: awslocal apigateway get-rest-apis
+# export APP_ID=aof2ocsr7j
+# export REACT_APP_SERVICE_ENDPOINT=http://localhost.localstack.cloud:4566/restapis/$APP_ID/local
 ```
 
 This should point to your AWS API Gateway endpoint for the backend service.
