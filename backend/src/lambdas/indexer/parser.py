@@ -10,9 +10,8 @@ logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 class DocumentParser:
-    def __init__(self):
-        self.bucket_name = os.environ.get("FILE_BUCKET")
-        logger.info(f"Using bucket: {self.bucket_name}")
+    def __init__(self, bucket_name: str):
+        self.bucket_name = bucket_name
 
         if not os.environ.get("S3_ENDPOINT_URL"):
             self.s3 = boto3.client("s3")

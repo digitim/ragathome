@@ -9,20 +9,29 @@ logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 def lambda_handler(event, _context):
+    if not "Records" in event:
+        logger.error(f"Invalid event: {json.dumps(event)}")
+        return {
+            'statusCode': 400,
+            'headers': {
+                'Content-Type': 'application/json',
+                'Access-Control-Allow-Origin': '*'
+            },
+        }
+
     try:
-        logger.info(f"Received event: {json.dumps(event)}")
-
-        logger.info(f"Retrieving: {event.get('target_file')}")
-        file_name = event.get('target_file')
-        chunks = DocumentParser().parse(file_name)
-
-        chunks = OpenAiEmbedder().process_chunks(chunks, file_name)
+        for record in event["Records"]:
+            bucket_name = record["s3"]["bucket"]["name"]
+            file_name = record["s3"]["object"]["key"]
+            logger.info(f"Indexing {bucket_name}::{file_name}")
+            chunks = DocumentParser(bucket_name).parse(file_name)
+            chunks = OpenAiEmbedder().process_chunks(chunks, file_name)
+            VectorStore().store_chunks(chunks)
         
-        # Store chunks with embeddings to PostgreSQL
-        logger.info(f"Storing {len(chunks)} chunks to PostgreSQL")
-        VectorStore().store_chunks(chunks)
+            logger.info(f"Storing {len(chunks)} chunks to PostgreSQL")
+            VectorStore().store_chunks(chunks)
 
-        response = {
+        return {
             'statusCode': 200,
             'headers': {
                 'Content-Type': 'application/json',
@@ -30,12 +39,8 @@ def lambda_handler(event, _context):
             },
             'body': json.dumps({
                 'message': 'Success',
-                'data': event
             })
         }
-        
-        return response
-        
     except Exception as e:
         logger.error(f"Error processing request: {str(e)}")
         

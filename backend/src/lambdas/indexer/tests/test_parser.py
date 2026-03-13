@@ -4,7 +4,7 @@ from ..parser import DocumentParser
 
 def test_prepare_pdf():
     test_file_name = "test_text.pdf"
-    chunks = DocumentParser().chunk_pdf("./resources/test_text.pdf", test_file_name)
+    chunks = DocumentParser("test_bucket").chunk_pdf("./resources/test_text.pdf", test_file_name)
     assert len(chunks) == 3, "No chunks were loaded from the PDF."
     assert chunks[0].metadata['total_pages'] == 2, "2 pages found in the pdf"
     assert chunks[0].metadata['page'] == 0, "first chunk should start at page 0"

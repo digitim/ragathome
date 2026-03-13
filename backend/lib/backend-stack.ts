@@ -20,14 +20,17 @@ export class BackendStack extends cdk.Stack {
       props!.stage,
       props!.env?.region
     );
+
+    const bucketName = `digitim-ragathome-internal-${props!.stage}`;
     const exchangeBucket = new BucketConstruct(this, "DocumentStorageBucket", {
       stage: props!.stage,
+      bucketName: bucketName,
     });
-    new LambdaIndexer(this, {
+    const indexer = new LambdaIndexer(this, {
       stage: props!.stage,
       env: {
         S3_ENDPOINT_URL: process.env.AWS_ENDPOINT_URL_S3!,
-        FILE_BUCKET: exchangeBucket.bucket.bucketName,
+        FILE_BUCKET: bucketName,
         OPENAI_API_KEY: process.env.OPENAI_API_KEY!,
         DB_HOST: process.env.DB_HOST!,
         DB_PORT: process.env.DB_PORT!,
@@ -36,6 +39,7 @@ export class BackendStack extends cdk.Stack {
         DB_NAME: process.env.DB_NAME!,
       },
     });
+    exchangeBucket.addObjectCreatedNotification(props!.stage, indexer.function);
 
     // Create serving lambda with API Gateway
     const servingLambda = new LambdaServing(this, {
